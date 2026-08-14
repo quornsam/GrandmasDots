@@ -1,0 +1,2537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f4f0df">
+<title>Grandma's DOTS</title>
+<style>
+  :root{
+    --ink:#173b73;
+    --paper:#f4f0df;
+    --rule:rgba(87,135,170,.22);
+    --margin:rgba(214,83,89,.30);
+    --shadow:rgba(55,45,25,.13);
+    --ui:rgba(255,255,255,.58);
+  }
+
+  * { box-sizing:border-box; }
+  html,body { width:100%; height:100%; margin:0; }
+  body{
+    overflow:hidden;
+    color:#24211c;
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+    background:
+      linear-gradient(90deg, transparent 0 58px, var(--margin) 58px 60px, transparent 60px),
+      repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule) 31px 32px),
+      radial-gradient(circle at 22% 18%, rgba(100,70,20,.025) 0 1px, transparent 1.5px),
+      radial-gradient(circle at 74% 63%, rgba(100,70,20,.024) 0 1px, transparent 1.5px),
+      var(--paper);
+    background-size:auto, auto, 7px 7px, 9px 9px, auto;
+  }
+
+  button,input{ font:inherit; }
+  button{ touch-action:manipulation; }
+
+  .app{
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+    padding:clamp(10px,1.8vw,22px);
+    padding-left:max(clamp(18px,3.2vw,46px),env(safe-area-inset-left));
+    padding-right:max(clamp(12px,2vw,28px),env(safe-area-inset-right));
+    padding-top:max(clamp(10px,1.8vw,22px),env(safe-area-inset-top));
+    padding-bottom:max(clamp(10px,1.8vw,22px),env(safe-area-inset-bottom));
+  }
+
+  header{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:18px;
+    flex:0 0 auto;
+  }
+
+  .title-wrap{ min-width:0; }
+
+  h1{
+    margin:0;
+    color:var(--ink);
+    font-family:"Comic Sans MS","Bradley Hand","Chalkboard SE",cursive;
+    font-size:clamp(27px,4vw,54px);
+    line-height:.95;
+    transform:rotate(-1.2deg);
+    letter-spacing:-1px;
+    text-shadow:.5px .7px 0 rgba(13,56,110,.12);
+  }
+
+  .subtitle{
+    margin:5px 0 0 3px;
+    color:rgba(40,38,30,.58);
+    font-family:"Comic Sans MS","Bradley Hand",cursive;
+    font-size:clamp(12px,1.25vw,16px);
+    transform:rotate(.25deg);
+  }
+
+  .top-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+
+  .paper-btn{
+    border:1.5px solid rgba(25,58,110,.42);
+    color:var(--ink);
+    background:rgba(255,255,255,.42);
+    border-radius:8px 10px 7px 9px;
+    padding:7px 10px;
+    font-family:"Comic Sans MS","Bradley Hand",cursive;
+    cursor:pointer;
+    box-shadow:1px 2px 0 rgba(25,58,110,.08);
+  }
+  .paper-btn:hover{ background:rgba(255,255,255,.7); }
+  .paper-btn:active{ transform:translateY(1px); }
+
+  .menu-btn{ display:none; }
+
+  .menu-backdrop{
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:850;
+    background:rgba(25,24,20,.28);
+    backdrop-filter:blur(1px);
+  }
+  .menu-backdrop.show{ display:block; }
+
+  main{
+    flex:1 1 auto;
+    min-height:0;
+    display:grid;
+    grid-template-columns:minmax(218px,268px) minmax(0,1fr);
+    gap:clamp(10px,1.7vw,24px);
+    align-items:stretch;
+    margin-top:8px;
+  }
+
+  .sidebar{
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    gap:clamp(4px,.65vh,8px);
+    overflow:hidden;
+    padding:1px 3px 2px 0;
+  }
+
+  .note{
+    background:var(--ui);
+    backdrop-filter:blur(1px);
+    border:1px solid rgba(93,79,39,.10);
+    border-radius:4px 11px 5px 8px;
+    box-shadow:2px 4px 12px var(--shadow);
+    padding:clamp(5px,.8vh,9px) 9px;
+    transform:rotate(-.18deg);
+    flex:0 1 auto;
+    min-height:0;
+  }
+  .note:nth-child(even){ transform:rotate(.14deg); }
+
+  .label{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:clamp(2px,.45vh,5px);
+    font-family:"Comic Sans MS","Bradley Hand",cursive;
+    color:#433f34;
+    font-size:clamp(11px,1.45vh,14px);
+  }
+
+  .value{ color:var(--ink); font-weight:700; }
+
+  .grid-control{
+    display:grid;
+    grid-template-columns:62px 1fr 48px;
+    align-items:center;
+    gap:5px;
+    margin:clamp(1px,.38vh,4px) 0;
+    font-size:clamp(10px,1.25vh,12px);
+    font-family:"Comic Sans MS","Bradley Hand",cursive;
+  }
+  .grid-control input[type="range"]{ width:100%; accent-color:var(--ink); }
+  .grid-control input[type="number"]{
+    width:48px;
+    padding:2px 3px;
+    border:1px solid rgba(25,58,110,.24);
+    border-radius:6px;
+    background:rgba(255,255,255,.48);
+    color:var(--ink);
+    text-align:center;
+  }
+
+  .player-count{
+    display:flex;
+    gap:5px;
+    flex-wrap:wrap;
+  }
+  .pnum{
+    width:32px;
+    height:clamp(25px,3.7vh,30px);
+    padding:0;
+    border:1px solid rgba(25,58,110,.32);
+    border-radius:7px;
+    background:rgba(255,255,255,.42);
+    color:var(--ink);
+    cursor:pointer;
+  }
+  .pnum.active{ background:var(--ink); color:white; }
+
+  .prefill-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-family:"Comic Sans MS","Bradley Hand",cursive;
+    font-size:13px;
+    cursor:pointer;
+  }
+  .prefill-row input{ accent-color:var(--ink); }
+
+  .setup-check{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-family:"Comic Sans MS","Bradley Hand",cursive;
+    font-size:13px;
+    cursor:pointer;
+    margin:2px 0;
+  }
+  .setup-check input{ accent-color:var(--ink); }
+
+  .difficulty-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin-top:6px;
+    font-family:"Comic Sans MS","Bradley Hand",cursive;
+    font-size:12px;
+  }
+  .difficulty-row select{
+    min-width:92px;
+    padding:3px 5px;
+    border:1px solid rgba(25,58,110,.24);
+    border-radius:6px;
+    background:rgba(255,255,255,.48);
+    color:var(--ink);
+  }
+
+  .timer-display{
+    display:none;
+    text-align:center;
+    font-family:"Comic Sans MS","Bradley Hand",cursive;
+    font-size:13px;
+    color:#514a3c;
+    margin-top:3px;
+  }
+  .timer-display.show{ display:block; }
+  .timer-display.urgent{
+    color:#a22b37;
+    font-weight:700;
+  }
+
+  .online-row{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    margin:5px 0;
+  }
+  .online-row .paper-btn{
+    padding:5px 8px;
+    font-size:12px;
+    white-space:nowrap;
+  }
+  .join-code{
+    width:82px;
+    min-width:0;
+    padding:5px 6px;
+    border:1px solid rgba(25,58,110,.25);
+    border-radius:6px;
+    background:rgba(255,255,255,.52);
+    color:var(--ink);
+    text-transform:uppercase;
+    letter-spacing:2px;
+    font-family:ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight:700;
+    text-align:center;
+  }
+  .room-code{
+    min-width:76px;
+    padding:4px 6px;
+    text-align:center;
+    color:var(--ink);
+    font:700 16px ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing:3px;
+    border-bottom:1px dashed rgba(25,58,110,.35);
+    user-select:all;
+  }
+  .online-status{
+    font-size:11px;
+    opacity:.72;
+    text-align:left;
+    line-height:1.25;
+  }
+
+  .scores{
+    min-height:0;
+    overflow:auto;
+    padding-right:3px;
+  }
+  .score-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:7px;
+    min-height:33px;
+    padding:3px 3px;
+    font-family:"Comic Sans MS","Bradley Hand",cursive;
+    border-radius:6px;
+  }
+  .score-row.current{ background:rgba(255,255,255,.45); }
+
+  .who{
+    display:flex;
+    min-width:0;
+    gap:6px;
+    align-items:center;
+    flex:1 1 auto;
+  }
+
+  .colour-wrap{
+    width:19px;
+    height:19px;
+    border:0;
+    padding:0;
+    border-radius:50% 45% 55% 46%;
+    flex:0 0 auto;
+    box-shadow:0 0 0 1px rgba(0,0,0,.18);
+    cursor:pointer;
+  }
+
+  .colour-palette{
+    position:fixed;
+    z-index:1000;
+    display:none;
+    grid-template-columns:repeat(5,24px);
+    gap:6px;
+    padding:9px;
+    background:rgba(255,254,245,.98);
+    border:1px solid rgba(55,45,25,.20);
+    border-radius:8px 11px 7px 10px;
+    box-shadow:3px 8px 24px rgba(45,38,25,.22);
+  }
+  .colour-palette.show{ display:grid; }
+
+  .colour-choice{
+    width:24px;
+    height:24px;
+    padding:0;
+    border:2px solid rgba(255,255,255,.82);
+    border-radius:50% 44% 53% 46%;
+    box-shadow:0 0 0 1px rgba(0,0,0,.17);
+    cursor:pointer;
+  }
+  .colour-choice.selected{
+    box-shadow:0 0 0 2px #222, 0 0 0 4px rgba(255,255,255,.9);
+  }
+
+  .name{
+    background:transparent;
+    border:0;
+    border-bottom:1px dashed transparent;
+    min-width:0;
+    width:118px;
+    padding:1px 0;
+    font-family:inherit;
+    color:#27241d;
+  }
+  .name:focus{
+    outline:none;
+    border-bottom-color:rgba(23,59,115,.4);
+  }
+
+  .marker-select{
+    width:62px;
+    min-width:62px;
+    padding:2px 3px;
+    border:1px solid rgba(25,58,110,.20);
+    border-radius:6px;
+    background:rgba(255,255,255,.46);
+    color:#27241d;
+    font-family:"Comic Sans MS","Bradley Hand",system-ui,sans-serif;
+    font-size:12px;
+    cursor:pointer;
+  }
+
+  .score{
+    font-weight:700;
+    color:var(--ink);
+    flex:0 0 auto;
+  }
+
+  input:disabled,
+  button:disabled{
+    opacity:.42;
+    cursor:not-allowed;
+  }
+
+  .board-column{
+    min-width:0;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+  }
+
+  .turn-note{
+    flex:0 0 auto;
+    min-height:39px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:7px 12px;
+    font-family:"Comic Sans MS","Bradley Hand",cursive;
+    font-size:clamp(14px,1.55vw,19px);
+    line-height:1.15;
+    border:1.5px solid rgba(23,59,115,.25);
+    border-radius:6px 11px 7px 10px;
+    box-shadow:1px 3px 10px rgba(55,45,25,.09);
+    transform:rotate(-.12deg);
+    transition:background-color .15s ease,border-color .15s ease,color .15s ease;
+  }
+  .turn-note strong{ color:inherit; }
+
+  .small{
+    font-size:11px;
+    opacity:.62;
+    line-height:1.25;
+  }
+
+  .board-shell{
+    flex:1 1 auto;
+    min-width:0;
+    min-height:0;
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+
+  canvas{
+    display:block;
+    width:100%;
+    height:100%;
+    max-width:100%;
+    max-height:100%;
+    touch-action:none;
+    cursor:crosshair;
+    filter:drop-shadow(1px 2px 0 rgba(72,58,26,.035));
+  }
+
+  .finish{
+    position:absolute;
+    inset:0;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    background:rgba(244,240,223,.60);
+    backdrop-filter:blur(2px);
+  }
+  .finish.show{ display:flex; }
+
+  .finish-card{
+    width:min(390px,calc(100% - 28px));
+    padding:24px 22px;
+    background:rgba(255,254,245,.92);
+    border:1px solid rgba(60,50,25,.18);
+    box-shadow:3px 7px 22px rgba(50,40,20,.15);
+    transform:rotate(-.7deg);
+    text-align:center;
+    border-radius:5px 10px 6px 9px;
+    font-family:"Comic Sans MS","Bradley Hand",cursive;
+  }
+  .finish-card h2{ color:var(--ink); margin:0 0 8px; font-size:29px; }
+  .finish-card p{ margin:0 0 15px; }
+
+  @media (min-width:761px) and (max-height:820px){
+    .app{ padding-top:8px; padding-bottom:8px; }
+    h1{ font-size:clamp(27px,4.4vh,42px); }
+    .subtitle{ font-size:11px; margin-top:2px; }
+    main{ margin-top:5px; }
+    .sidebar{ gap:4px; }
+    .note{ padding:5px 7px; }
+    .small{ display:none; }
+    .online-status{ display:none; }
+    .online-row{ margin:2px 0; }
+    .score-row{ min-height:27px; padding:1px 2px; }
+    .scores{ overflow:hidden; }
+    .setup-check,.prefill-row{ font-size:11px; }
+    .difficulty-row{ margin-top:2px; }
+    .turn-note{ min-height:34px; padding:5px 10px; }
+  }
+
+  @media (min-width:761px) and (max-height:680px){
+    .sidebar{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      align-content:start;
+      gap:4px;
+    }
+    main{ grid-template-columns:minmax(350px,410px) minmax(0,1fr); }
+    .scores-note{ grid-column:1/-1; }
+    .scores{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:0 8px;
+    }
+    .note{ transform:none !important; }
+  }
+
+  @media (max-width:760px){
+    .app{
+      padding-left:max(9px,env(safe-area-inset-left));
+      padding-right:max(9px,env(safe-area-inset-right));
+      padding-top:max(8px,env(safe-area-inset-top));
+      padding-bottom:max(8px,env(safe-area-inset-bottom));
+    }
+
+    body{
+      background:
+        linear-gradient(90deg, transparent 0 34px, var(--margin) 34px 36px, transparent 36px),
+        repeating-linear-gradient(to bottom,transparent 0 27px,var(--rule) 27px 28px),
+        var(--paper);
+    }
+
+    header{ align-items:center; gap:8px; }
+    .title-wrap{ flex:1 1 auto; }
+    .subtitle{ display:none; }
+    h1{ font-size:clamp(24px,7.5vw,31px); }
+    .top-actions{ flex-wrap:nowrap; gap:4px; }
+    .paper-btn{ padding:6px 7px; font-size:12px; }
+    .menu-btn{ display:inline-block; }
+
+    main{
+      display:block;
+      margin-top:6px;
+      min-height:0;
+      position:relative;
+    }
+
+    .board-column{
+      height:100%;
+      min-height:0;
+      gap:6px;
+    }
+
+    .turn-note{
+      min-height:37px;
+      padding:6px 9px;
+      font-size:15px;
+    }
+
+    .board-shell{
+      flex:1 1 auto;
+      width:100%;
+      min-height:0;
+    }
+
+    .sidebar{
+      position:fixed;
+      z-index:900;
+      left:0;
+      top:0;
+      bottom:0;
+      width:min(94vw,430px);
+      padding:
+        max(58px,calc(env(safe-area-inset-top) + 52px))
+        9px
+        max(9px,env(safe-area-inset-bottom))
+        max(9px,env(safe-area-inset-left));
+      background:
+        repeating-linear-gradient(to bottom,transparent 0 27px,rgba(87,135,170,.16) 27px 28px),
+        rgba(244,240,223,.985);
+      box-shadow:12px 0 34px rgba(35,30,20,.20);
+      transform:translateX(-105%);
+      transition:transform .20s ease;
+      overflow:hidden;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      grid-auto-rows:minmax(0,auto);
+      align-content:start;
+      gap:5px;
+    }
+
+    .sidebar.open{ transform:translateX(0); }
+
+    .sidebar .note{
+      padding:5px 6px;
+      transform:none !important;
+      box-shadow:1px 2px 7px rgba(55,45,25,.08);
+      min-width:0;
+    }
+
+    .sidebar .scores-note{
+      grid-column:1/-1;
+    }
+
+    .label{ margin:0 0 2px; font-size:11px; }
+
+    .grid-control{
+      grid-template-columns:46px 1fr 38px;
+      gap:3px;
+      margin:1px 0;
+      font-size:10px;
+    }
+    .grid-control input[type="number"]{
+      width:38px;
+      padding:1px 2px;
+    }
+
+    .player-count{ gap:3px; }
+    .pnum{ width:27px; height:24px; font-size:11px; }
+
+    .prefill-row,.setup-check{
+      gap:5px;
+      font-size:10.5px;
+      line-height:1.15;
+    }
+
+    .difficulty-row{
+      margin-top:3px;
+      font-size:10.5px;
+    }
+    .difficulty-row select{
+      min-width:74px;
+      padding:2px 3px;
+      font-size:10.5px;
+    }
+
+    .online-row{
+      gap:4px;
+      margin:2px 0;
+    }
+    .online-row .paper-btn{
+      padding:3px 5px;
+      font-size:10.5px;
+    }
+    .join-code{
+      width:66px;
+      padding:3px 4px;
+      letter-spacing:1.5px;
+      font-size:11px;
+    }
+    .room-code{
+      min-width:62px;
+      padding:2px 3px;
+      font-size:13px;
+      letter-spacing:2px;
+    }
+    .online-status{ display:none; }
+
+    .scores{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:0 6px;
+      max-height:none;
+      overflow:hidden;
+    }
+    .score-row{
+      min-height:23px;
+      padding:0 1px;
+      font-size:11px;
+    }
+    .name{ width:58px; }
+    .colour-wrap{ width:14px; height:14px; }
+    .marker-select{
+      width:46px;
+      min-width:46px;
+      padding:1px 2px;
+      font-size:10px;
+    }
+
+    .small{ display:none; }
+    .timer-display{ font-size:10px; margin-top:1px; }
+
+    .finish-card{
+      padding:19px 17px;
+    }
+  }
+
+  @media (max-width:760px) and (max-height:650px){
+    .sidebar{
+      padding-top:max(50px,calc(env(safe-area-inset-top) + 46px));
+      gap:3px;
+    }
+    .sidebar .note{ padding:3px 5px; }
+    .grid-control{ margin:0; }
+    .score-row{ min-height:20px; }
+    .paper-btn{ padding-top:5px; padding-bottom:5px; }
+  }
+
+  @media (max-width:430px){
+    .restart-label{ display:none; }
+    .top-actions{ gap:3px; }
+    .top-actions .paper-btn{ padding-left:5px; padding-right:5px; }
+    .menu-btn{ font-size:0; }
+    .menu-btn::after{ content:'☰'; font-size:16px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="title-wrap">
+      <h1>Grandma's DOTS</h1>
+      <div class="subtitle">The old pen-and-paper game. Make a box, put your initials in it, and go again.</div>
+    </div>
+    <div class="top-actions">
+      <button class="paper-btn menu-btn" id="menuBtn" title="Game options" aria-expanded="false">☰ Menu</button>
+      <button class="paper-btn" id="restartBtn" title="Start this board again">↻ <span class="restart-label">Start again</span></button>
+      <button class="paper-btn" id="fullscreenBtn" title="Fullscreen">⛶ Fullscreen</button>
+    </div>
+  </header>
+
+  <main>
+    <aside class="sidebar">
+      <div class="note">
+        <div class="label">
+          <span>Grid size</span>
+          <span class="value" id="gridValue">10 × 10</span>
+        </div>
+
+        <div class="grid-control">
+          <span>Columns</span>
+          <input id="colsSlider" type="range" min="3" max="50" step="1" value="10" aria-label="Columns">
+          <input id="colsNumber" type="number" min="3" max="50" value="10" aria-label="Columns number">
+        </div>
+
+        <div class="grid-control">
+          <span>Rows</span>
+          <input id="rowsSlider" type="range" min="3" max="50" step="1" value="10" aria-label="Rows">
+          <input id="rowsNumber" type="number" min="3" max="50" value="10" aria-label="Rows number">
+        </div>
+
+        <div class="small">Up to 50 × 50 dots. Large boards automatically squeeze to fit the screen.</div>
+      </div>
+
+      <div class="note">
+        <div class="label"><span>Players</span><span class="value" id="playerValue">2</span></div>
+        <div class="player-count" id="playerButtons"></div>
+      </div>
+
+      <div class="note">
+        <label class="prefill-row">
+          <input id="prefillCheck" type="checkbox">
+          <span>Start with about 25% of lines filled</span>
+        </label>
+        <div class="small">The pre-filled board is generated so no square can be completed on the very next move.</div>
+      </div>
+
+      <div class="note">
+        <label class="setup-check">
+          <input id="timeoutCheck" type="checkbox">
+          <span>10 second turn timer</span>
+        </label>
+        <div class="timer-display" id="timerDisplay">10 seconds</div>
+      </div>
+
+      <div class="note">
+        <label class="setup-check">
+          <input id="computerCheck" type="checkbox">
+          <span>Play against the computer</span>
+        </label>
+        <div class="difficulty-row">
+          <span>Computer</span>
+          <select id="difficultySelect" aria-label="Computer difficulty">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="note">
+        <div class="label">
+          <span>Online game</span>
+          <span class="value" id="onlineStatusLabel">offline</span>
+        </div>
+        <div class="online-row">
+          <button class="paper-btn" id="hostBtn">Host game</button>
+          <span class="room-code" id="roomCode">-----</span>
+        </div>
+        <div class="online-row">
+          <input class="join-code" id="joinCode" maxlength="5" placeholder="ABCDE" autocomplete="off" spellcheck="false" aria-label="Five letter game code">
+          <button class="paper-btn" id="joinBtn">Join</button>
+        </div>
+        <div class="online-status" id="onlineStatus">Host a game and share the five-letter code, or enter somebody else's code.</div>
+      </div>
+
+      <div class="note scores-note">
+        <div class="label"><span>Players</span><span>boxes</span></div>
+        <div class="scores" id="scores"></div>
+      </div>
+    </aside>
+
+    <div class="board-column">
+      <div class="turn-note" id="turnNote"></div>
+
+      <section class="board-shell" id="boardShell">
+        <canvas id="board" aria-label="Dots and boxes board"></canvas>
+
+        <div class="finish" id="finish">
+          <div class="finish-card">
+            <h2 id="finishTitle">Finished!</h2>
+            <p id="finishText"></p>
+            <button class="paper-btn" id="playAgain">Another sheet</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="menu-backdrop" id="menuBackdrop"></div>
+<div class="colour-palette" id="colourPalette" aria-label="Choose player colour"></div>
+
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script>
+(() => {
+  const canvas = document.getElementById('board');
+  const ctx = canvas.getContext('2d');
+  const shell = document.getElementById('boardShell');
+
+  const colsSlider = document.getElementById('colsSlider');
+  const rowsSlider = document.getElementById('rowsSlider');
+  const colsNumber = document.getElementById('colsNumber');
+  const rowsNumber = document.getElementById('rowsNumber');
+  const gridValue = document.getElementById('gridValue');
+
+  const playerValue = document.getElementById('playerValue');
+  const playerButtons = document.getElementById('playerButtons');
+  const scoresEl = document.getElementById('scores');
+  const turnNote = document.getElementById('turnNote');
+  const prefillCheck = document.getElementById('prefillCheck');
+  const timeoutCheck = document.getElementById('timeoutCheck');
+  const timerDisplay = document.getElementById('timerDisplay');
+  const computerCheck = document.getElementById('computerCheck');
+  const difficultySelect = document.getElementById('difficultySelect');
+
+  const hostBtn = document.getElementById('hostBtn');
+  const joinBtn = document.getElementById('joinBtn');
+  const joinCode = document.getElementById('joinCode');
+  const roomCode = document.getElementById('roomCode');
+  const onlineStatus = document.getElementById('onlineStatus');
+  const onlineStatusLabel = document.getElementById('onlineStatusLabel');
+  const colourPalette = document.getElementById('colourPalette');
+  const menuBtn = document.getElementById('menuBtn');
+  const menuBackdrop = document.getElementById('menuBackdrop');
+  const sidebar = document.querySelector('.sidebar');
+
+  const restartBtn = document.getElementById('restartBtn');
+  const fullscreenBtn = document.getElementById('fullscreenBtn');
+  const finish = document.getElementById('finish');
+  const finishTitle = document.getElementById('finishTitle');
+  const finishText = document.getElementById('finishText');
+  const playAgain = document.getElementById('playAgain');
+
+  const defaultColours = [
+    '#17498b',
+    '#a22b37',
+    '#287249',
+    '#754b97',
+    '#a65c22',
+    '#333333'
+  ];
+
+  const colourChoices = [
+    '#17498b','#2f6fbb','#47a2d8','#214b55','#287249',
+    '#55a35a','#79a834','#b68b22','#e0a126','#a65c22',
+    '#a22b37','#d64a58','#e4777f','#754b97','#a84ca3',
+    '#5b4695','#333333','#666666','#8c6b52','#111111'
+  ];
+
+  const emojiChoices = [
+    '🙂','😎','🤓','🐶','🐱','🦊','🐸','🐵','🐼','🐙','🦄',
+    '⭐','❤️','⚡','🌙','☀️','🌈','🍀','🍎','🍕','🚀','👑',
+    '💀','👻','🤖','🎲','♟️','🎯','🔥'
+  ];
+
+  const players = Array.from({length:6}, (_,i) => ({
+    name:String.fromCharCode(65+i),
+    colour:defaultColours[i],
+    marker:'initial'
+  }));
+
+  const initialGridSize = window.matchMedia('(max-width: 760px)').matches ? 7 : 10;
+  let cols = initialGridSize;
+  let rows = initialGridSize;
+  let playerCount = 2;
+  let current = 0;
+  let gameStarted = false;
+  let timerHandle = null;
+  let turnDeadline = 0;
+  let computerThinking = false;
+  let savedPlayer2Name = players[1].name;
+
+  let onlinePeer = null;
+  let onlineConn = null;
+  let onlineRole = null;       // null | host | guest
+  let onlineConnected = false;
+  let onlineCode = '';
+  let localPlayerIndex = null;
+  let joiningProfile = null;
+  let onlineStateReceived = false;
+  let colourPalettePlayer = -1;
+
+  // -1 = empty, -2 = neutral/pre-filled, 0+ = player number
+  let hEdges = [];
+  let vEdges = [];
+  let boxes = [];
+  let scores = [];
+  let hover = null;
+  let geom = null;
+  let dpr = Math.max(1,Math.min(2,devicePixelRatio||1));
+
+  // ---------- AUDIO ----------
+  let audioCtx = null;
+
+  function ensureAudio(){
+    if(!audioCtx){
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function tone(freq, duration=.08, volume=.05, type='sine', delay=0){
+    try{
+      const ac = ensureAudio();
+      const t = ac.currentTime + delay;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq,t);
+      gain.gain.setValueAtTime(0.0001,t);
+      gain.gain.exponentialRampToValueAtTime(volume,t+.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001,t+duration);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(t);
+      osc.stop(t+duration+.02);
+    }catch(e){}
+  }
+
+  function soundStart(){
+    tone(392,.11,.045,'sine',0);
+    tone(523.25,.12,.045,'sine',.08);
+    tone(659.25,.14,.04,'sine',.16);
+  }
+
+  function soundLine(){
+    tone(235,.045,.035,'triangle',0);
+  }
+
+  function soundSquares(count){
+    const base = 523.25;
+    for(let i=0;i<count;i++){
+      // rises a little for every additional square captured in the same move
+      const freq = base * Math.pow(2, (i*3)/12);
+      tone(freq,.11,.05,'sine',i*.045);
+    }
+  }
+
+  function soundEnd(){
+    tone(523.25,.13,.045,'sine',0);
+    tone(659.25,.13,.045,'sine',.10);
+    tone(783.99,.22,.05,'sine',.20);
+  }
+
+  function soundTick(finalTick=false){
+    tone(finalTick?720:610,.055,.035,'square',0);
+  }
+
+  // ---------- STATE ----------
+  function edgeFilled(v){ return v !== -1; }
+
+  function freshArrays(){
+    hEdges = Array.from({length:rows}, () => Array(cols-1).fill(-1));
+    vEdges = Array.from({length:rows-1}, () => Array(cols).fill(-1));
+    boxes = Array.from({length:rows-1}, () => Array(cols-1).fill(-1));
+    scores = Array(playerCount).fill(0);
+    current = 0;
+    hover = null;
+  }
+
+  function setSetupLocked(locked){
+    gameStarted = locked;
+
+    const guestLocked = onlineConnected && onlineRole==='guest';
+    const onlineMode = onlineRole!==null;
+    const setupLocked = locked || guestLocked;
+
+    colsSlider.disabled = setupLocked;
+    rowsSlider.disabled = setupLocked;
+    colsNumber.disabled = setupLocked;
+    rowsNumber.disabled = setupLocked;
+    prefillCheck.disabled = setupLocked;
+    timeoutCheck.disabled = setupLocked;
+
+    computerCheck.disabled = locked || onlineMode;
+    difficultySelect.disabled = locked || onlineMode || !computerCheck.checked;
+
+    [...playerButtons.children].forEach(b=>b.disabled=locked || onlineMode);
+
+    hostBtn.disabled = locked || onlineMode;
+    joinBtn.disabled = locked || onlineMode;
+    joinCode.disabled = locked || onlineMode;
+  }
+
+  function stopTurnTimer(){
+    if(timerHandle){
+      clearInterval(timerHandle);
+      timerHandle=null;
+    }
+    turnDeadline=0;
+    timerDisplay.classList.remove('show','urgent');
+  }
+
+  function blankState(){
+    stopTurnTimer();
+    computerThinking=false;
+    freshArrays();
+    if(prefillCheck.checked) generateSafePrefill();
+    finish.classList.remove('show');
+    setSetupLocked(false);
+    renderScores();
+    resizeCanvas();
+
+    if(onlineConnected && onlineRole==='host'){
+      broadcastState();
+    }
+  }
+
+  function beginGame(){
+    if(gameStarted) return;
+    setSetupLocked(true);
+    soundStart();
+  }
+
+  function setPlayers(count){
+    if(gameStarted || onlineRole!==null) return;
+    if(computerCheck.checked) count=2;
+    playerCount = count;
+    playerValue.textContent = count;
+    [...playerButtons.children].forEach((b,i)=>b.classList.toggle('active',i===count-2));
+    blankState();
+  }
+
+  for(let p=2;p<=6;p++){
+    const b=document.createElement('button');
+    b.className='pnum'+(p===2?' active':'');
+    b.textContent=p;
+    b.title=`${p} players`;
+    b.addEventListener('click',()=>setPlayers(p));
+    playerButtons.appendChild(b);
+  }
+
+  function playerInitials(index){
+    const own = players[index];
+    const name = (own.name || '').trim();
+    if(!name) return String.fromCharCode(65+index);
+
+    const words = name.split(/\s+/).filter(Boolean);
+    const first = (words[0]?.[0] || '').toUpperCase();
+
+    // If nobody else shares the first initial, use one letter.
+    let conflict = false;
+    for(let i=0;i<playerCount;i++){
+      if(i===index) continue;
+      const other=(players[i].name||'').trim();
+      if(other && other[0].toUpperCase()===first){
+        conflict=true;
+        break;
+      }
+    }
+
+    if(!conflict) return first;
+
+    // Same first initial: use first + second initial where possible.
+    // Multi-word names use first letters of the first two words.
+    // Single-word names use first two letters.
+    if(words.length>=2){
+      return (first + (words[1][0]||'')).toUpperCase().slice(0,2);
+    }
+    return name.slice(0,2).toUpperCase();
+  }
+
+  function playerMark(index){
+    return players[index].marker === 'initial'
+      ? playerInitials(index)
+      : players[index].marker;
+  }
+
+  function canEditPlayer(i){
+    if(computerCheck.checked && i===1) return false;
+
+    if(onlineConnected){
+      return i===localPlayerIndex;
+    }
+
+    if(onlineRole==='host'){
+      return i===0;
+    }
+
+    return true;
+  }
+
+  function notifyProfileChange(i){
+    updateTurnText();
+    draw();
+
+    if(!onlineConnected) return;
+
+    if(onlineRole==='host' && i===0){
+      broadcastState();
+    }else if(onlineRole==='guest' && i===1 && onlineConn?.open){
+      onlineConn.send({
+        type:'profile',
+        profile:{
+          name:players[1].name,
+          colour:players[1].colour,
+          marker:players[1].marker
+        }
+      });
+    }
+  }
+
+  function closeColourPalette(){
+    colourPalette.classList.remove('show');
+    colourPalettePlayer=-1;
+  }
+
+  function openColourPalette(i,button){
+    if(!canEditPlayer(i)) return;
+
+    colourPalettePlayer=i;
+    colourPalette.innerHTML='';
+
+    for(const c of colourChoices){
+      const choice=document.createElement('button');
+      choice.type='button';
+      choice.className='colour-choice'+(players[i].colour.toLowerCase()===c.toLowerCase()?' selected':'');
+      choice.style.background=c;
+      choice.setAttribute('aria-label',`Choose ${c}`);
+      choice.addEventListener('click',ev=>{
+        ev.stopPropagation();
+        players[i].colour=c;
+        closeColourPalette();
+        renderScores();
+        notifyProfileChange(i);
+      });
+      colourPalette.appendChild(choice);
+    }
+
+    colourPalette.classList.add('show');
+
+    const rect=button.getBoundingClientRect();
+    const paletteWidth=150;
+    let left=Math.min(window.innerWidth-paletteWidth-8,Math.max(8,rect.left-8));
+    let top=rect.bottom+7;
+
+    if(top+160>window.innerHeight){
+      top=Math.max(8,rect.top-160);
+    }
+
+    colourPalette.style.left=`${left}px`;
+    colourPalette.style.top=`${top}px`;
+  }
+
+  document.addEventListener('pointerdown',e=>{
+    if(!colourPalette.contains(e.target) && !e.target.closest?.('.colour-wrap')){
+      closeColourPalette();
+    }
+  });
+
+  function renderScores(){
+    scoresEl.innerHTML='';
+
+    for(let i=0;i<playerCount;i++){
+      const row=document.createElement('div');
+      row.className='score-row'+(i===current?' current':'');
+
+      const who=document.createElement('div');
+      who.className='who';
+
+      const colour=document.createElement('button');
+      colour.type='button';
+      colour.className='colour-wrap';
+      colour.style.background=players[i].colour;
+      colour.title=`Choose colour for ${players[i].name || 'player '+(i+1)}`;
+      colour.disabled=!canEditPlayer(i);
+      colour.addEventListener('click',e=>{
+        e.stopPropagation();
+        openColourPalette(i,colour);
+      });
+
+      const inp=document.createElement('input');
+      inp.className='name';
+      inp.maxLength=18;
+      inp.value=players[i].name;
+      inp.setAttribute('aria-label',`Player ${i+1} name`);
+      inp.disabled=!canEditPlayer(i);
+      inp.addEventListener('input',()=>{
+        players[i].name=inp.value;
+        notifyProfileChange(i);
+      });
+
+      const marker=document.createElement('select');
+      marker.className='marker-select';
+      marker.setAttribute('aria-label',`Player ${i+1} box marker`);
+
+      const initialOption=document.createElement('option');
+      initialOption.value='initial';
+      initialOption.textContent='Initial';
+      marker.appendChild(initialOption);
+
+      for(const emoji of emojiChoices){
+        const opt=document.createElement('option');
+        opt.value=emoji;
+        opt.textContent=emoji;
+        marker.appendChild(opt);
+      }
+
+      marker.value=players[i].marker;
+      marker.disabled=!canEditPlayer(i);
+      marker.addEventListener('change',()=>{
+        players[i].marker=marker.value;
+        notifyProfileChange(i);
+      });
+
+      who.append(colour,inp,marker);
+
+      const sc=document.createElement('span');
+      sc.className='score';
+      sc.textContent=scores[i]??0;
+
+      row.append(who,sc);
+      scoresEl.append(row);
+    }
+
+    updateTurnText();
+  }
+
+  function hexToRgba(hex,alpha){
+    const clean=(hex||'').replace('#','');
+    if(!/^[0-9a-fA-F]{6}$/.test(clean)) return `rgba(23,59,115,${alpha})`;
+    const n=parseInt(clean,16);
+    const r=(n>>16)&255;
+    const g=(n>>8)&255;
+    const b=n&255;
+    return `rgba(${r},${g},${b},${alpha})`;
+  }
+
+  function updateTurnText(){
+    const name=(players[current]?.name||'').trim() || `Player ${current+1}`;
+    const colour=players[current]?.colour || '#173b73';
+
+    turnNote.style.color=colour;
+    turnNote.style.backgroundColor=hexToRgba(colour,.11);
+    turnNote.style.borderColor=hexToRgba(colour,.34);
+    turnNote.innerHTML=`<strong>${escapeHTML(name)}</strong>'s turn`;
+  }
+
+  function escapeHTML(s){
+    return s.replace(/[&<>"']/g,c=>({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+  }
+
+  // ---------- SAFE 25% PREFILL ----------
+  function adjacentBoxesForEdge(type,r,c){
+    const out=[];
+    if(type==='h'){
+      if(r>0) out.push([r-1,c]);
+      if(r<rows-1) out.push([r,c]);
+    }else{
+      if(c>0) out.push([r,c-1]);
+      if(c<cols-1) out.push([r,c]);
+    }
+    return out;
+  }
+
+  function boxEdgeCount(r,c){
+    let k=0;
+    if(edgeFilled(hEdges[r][c])) k++;
+    if(edgeFilled(hEdges[r+1][c])) k++;
+    if(edgeFilled(vEdges[r][c])) k++;
+    if(edgeFilled(vEdges[r][c+1])) k++;
+    return k;
+  }
+
+  function canAddSafe(type,r,c){
+    const boxesNear=adjacentBoxesForEdge(type,r,c);
+    // Keep every box at 0, 1 or 2 occupied sides, so the next single move
+    // can never complete a square.
+    return boxesNear.every(([br,bc])=>boxEdgeCount(br,bc) < 2);
+  }
+
+  function allEdgeRefs(){
+    const refs=[];
+    for(let r=0;r<rows;r++){
+      for(let c=0;c<cols-1;c++) refs.push({type:'h',r,c});
+    }
+    for(let r=0;r<rows-1;r++){
+      for(let c=0;c<cols;c++) refs.push({type:'v',r,c});
+    }
+    return refs;
+  }
+
+  function shuffle(a){
+    for(let i=a.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  }
+
+  function generateSafePrefill(){
+    const total = rows*(cols-1) + (rows-1)*cols;
+    const target = Math.floor(total*.25);
+
+    // Several greedy passes: keep the densest legal result.
+    let best=null, bestCount=-1;
+
+    for(let attempt=0; attempt<18; attempt++){
+      const hh=Array.from({length:rows},()=>Array(cols-1).fill(-1));
+      const vv=Array.from({length:rows-1},()=>Array(cols).fill(-1));
+      hEdges=hh; vEdges=vv;
+
+      const refs=shuffle(allEdgeRefs());
+      let count=0;
+
+      for(const e of refs){
+        if(count>=target) break;
+        if(canAddSafe(e.type,e.r,e.c)){
+          if(e.type==='h') hEdges[e.r][e.c]=-2;
+          else vEdges[e.r][e.c]=-2;
+          count++;
+        }
+      }
+
+      if(count>bestCount){
+        bestCount=count;
+        best={
+          h:hEdges.map(row=>row.slice()),
+          v:vEdges.map(row=>row.slice())
+        };
+      }
+      if(count>=target) break;
+    }
+
+    hEdges=best.h;
+    vEdges=best.v;
+  }
+
+  // ---------- GEOMETRY ----------
+  function resizeCanvas(){
+    const r=shell.getBoundingClientRect();
+    if(r.width<20 || r.height<20) return;
+
+    dpr=Math.max(1,Math.min(2,devicePixelRatio||1));
+    canvas.width=Math.round(r.width*dpr);
+    canvas.height=Math.round(r.height*dpr);
+    canvas.style.width=r.width+'px';
+    canvas.style.height=r.height+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+
+    computeGeom(r.width,r.height);
+    draw();
+  }
+
+  function computeGeom(w,h){
+    const pad=Math.max(8,Math.min(46,Math.min(w,h)*.055));
+    const availW=Math.max(8,w-pad*2);
+    const availH=Math.max(8,h-pad*2);
+
+    // Never allow the board outside the visible canvas. For large or very
+    // rectangular boards, the dot spacing simply shrinks.
+    const sx = cols>1 ? availW/(cols-1) : availW;
+    const sy = rows>1 ? availH/(rows-1) : availH;
+    const spacing=Math.max(.1,Math.min(sx,sy));
+
+    const gridW=spacing*(cols-1);
+    const gridH=spacing*(rows-1);
+
+    geom={
+      spacing,
+      left:(w-gridW)/2,
+      top:(h-gridH)/2,
+      width:gridW,
+      height:gridH
+    };
+  }
+
+  // ---------- DRAWING ----------
+  function wobble(x,y,seed,amp=.55){
+    const a=Math.sin(seed*12.9898+x*.031+y*.017)*43758.5453;
+    const rr=a-Math.floor(a);
+    return (rr-.5)*amp*2;
+  }
+
+  function linePath(x1,y1,x2,y2,seed,colour,width,alpha=1){
+    ctx.save();
+    ctx.globalAlpha=alpha;
+    ctx.strokeStyle=colour;
+    ctx.lineWidth=width;
+    ctx.lineCap='round';
+    ctx.lineJoin='round';
+
+    const dx=x2-x1,dy=y2-y1;
+    const len=Math.hypot(dx,dy);
+    const nx=len?-dy/len:0,ny=len?dx/len:0;
+    const bend1=wobble(x1,y1,seed,Math.min(1.15,geom.spacing*.07));
+    const bend2=wobble(x2,y2,seed+9,Math.min(1.15,geom.spacing*.07));
+
+    ctx.beginPath();
+    ctx.moveTo(x1,y1);
+    ctx.bezierCurveTo(
+      x1+dx*.33+nx*bend1,y1+dy*.33+ny*bend1,
+      x1+dx*.67+nx*bend2,y1+dy*.67+ny*bend2,
+      x2,y2
+    );
+    ctx.stroke();
+
+    if(width>.8){
+      ctx.globalAlpha=alpha*.14;
+      ctx.lineWidth=Math.max(.4,width*.55);
+      ctx.translate(.35,-.2);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function edgeColour(owner){
+    return owner===-2 ? 'rgba(80,76,66,.58)' : players[owner].colour;
+  }
+
+  function drawDot(x,y,r,c){
+    const seed=r*97+c*31+13;
+    const rad=Math.max(.72,Math.min(3.9,geom.spacing*.055));
+
+    ctx.save();
+    ctx.strokeStyle='#173b73';
+    ctx.fillStyle='rgba(23,59,115,.78)';
+    ctx.lineWidth=Math.max(.45,rad*.42);
+
+    if(rad<1.05){
+      ctx.beginPath();
+      ctx.arc(x,y,rad,0,Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    ctx.beginPath();
+    for(let k=0;k<=12;k++){
+      const t=(Math.PI*2*k)/12;
+      const rr=rad*(.86+wobble(x,y,seed+k,.11));
+      const px=x+Math.cos(t)*rr+wobble(x,y,seed+k*2,.13);
+      const py=y+Math.sin(t)*rr+wobble(y,x,seed+k*3,.13);
+      if(k===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha=.4;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBox(r,c,owner){
+    const s=geom.spacing;
+    const x=geom.left+c*s;
+    const y=geom.top+r*s;
+
+    ctx.save();
+    ctx.fillStyle=players[owner].colour;
+    ctx.globalAlpha=.07;
+    ctx.fillRect(x+Math.max(1,s*.05),y+Math.max(1,s*.05),
+                 Math.max(0,s-Math.max(2,s*.1)),
+                 Math.max(0,s-Math.max(2,s*.1)));
+
+    if(s>=9){
+      ctx.globalAlpha=.9;
+      ctx.fillStyle=players[owner].colour;
+      const label=playerMark(owner);
+      const usingEmoji=players[owner].marker!=='initial';
+      const fs=Math.max(7,Math.min(usingEmoji?34:30,s*(usingEmoji?.43:.34)));
+      ctx.font=usingEmoji
+        ? `${fs}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`
+        : `${fs}px "Comic Sans MS","Bradley Hand",cursive`;
+      ctx.textAlign='center';
+      ctx.textBaseline='middle';
+      ctx.translate(x+s/2,y+s/2);
+      ctx.rotate(wobble(r,c,owner+77,.05));
+      ctx.fillText(label,0,1);
+    }
+
+    ctx.restore();
+  }
+
+  function draw(){
+    if(!geom) return;
+
+    const w=canvas.width/dpr;
+    const h=canvas.height/dpr;
+    ctx.clearRect(0,0,w,h);
+
+    // subtle fibres
+    if(cols*rows < 900){
+      ctx.save();
+      ctx.globalAlpha=.05;
+      ctx.strokeStyle='#7d6c48';
+      ctx.lineWidth=.35;
+      for(let i=0;i<55;i++){
+        const y=(i*47.3)%h;
+        const x=(i*83.7)%w;
+        ctx.beginPath();
+        ctx.moveTo(x,y);
+        ctx.lineTo(Math.min(w,x+9+(i%7)*3),y+wobble(x,y,i,.8));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    for(let r=0;r<rows-1;r++){
+      for(let c=0;c<cols-1;c++){
+        if(boxes[r][c]>=0) drawBox(r,c,boxes[r][c]);
+      }
+    }
+
+    const s=geom.spacing;
+    const lw=Math.max(.65,Math.min(4.1,s*.065));
+
+    for(let r=0;r<rows;r++){
+      for(let c=0;c<cols-1;c++){
+        const own=hEdges[r][c];
+        if(own!==-1){
+          linePath(
+            geom.left+c*s,geom.top+r*s,
+            geom.left+(c+1)*s,geom.top+r*s,
+            r*1000+c*17+1,
+            edgeColour(own),lw,
+            own===-2?.68:.92
+          );
+        }
+      }
+    }
+
+    for(let r=0;r<rows-1;r++){
+      for(let c=0;c<cols;c++){
+        const own=vEdges[r][c];
+        if(own!==-1){
+          linePath(
+            geom.left+c*s,geom.top+r*s,
+            geom.left+c*s,geom.top+(r+1)*s,
+            r*1000+c*17+71,
+            edgeColour(own),lw,
+            own===-2?.68:.92
+          );
+        }
+      }
+    }
+
+    if(hover){
+      const {type,r,c}=hover;
+      const previewWidth=Math.max(.6,Math.min(3.4,s*.055));
+
+      if(type==='h' && hEdges[r][c]===-1){
+        linePath(
+          geom.left+c*s,geom.top+r*s,
+          geom.left+(c+1)*s,geom.top+r*s,
+          99,players[current].colour,previewWidth,.28
+        );
+      }
+
+      if(type==='v' && vEdges[r][c]===-1){
+        linePath(
+          geom.left+c*s,geom.top+r*s,
+          geom.left+c*s,geom.top+(r+1)*s,
+          101,players[current].colour,previewWidth,.28
+        );
+      }
+    }
+
+    for(let r=0;r<rows;r++){
+      for(let c=0;c<cols;c++){
+        drawDot(geom.left+c*s,geom.top+r*s,r,c);
+      }
+    }
+  }
+
+  // ---------- ONLINE HOST / GUEST ----------
+  function isOnlineGame(){
+    return onlineConnected && (onlineRole==='host' || onlineRole==='guest');
+  }
+
+  function randomRoomCode(){
+    const letters='ABCDEFGHJKLMNPQRSTUVWXYZ';
+    let code='';
+    for(let i=0;i<5;i++){
+      code+=letters[Math.floor(Math.random()*letters.length)];
+    }
+    return code;
+  }
+
+  function peerIdForCode(code){
+    return `grandmas-dots-${code.toLowerCase()}`;
+  }
+
+  function setOnlineStatus(label,message){
+    onlineStatusLabel.textContent=label;
+    onlineStatus.textContent=message;
+  }
+
+  function ensureTwoHumanPlayers(){
+    if(computerCheck.checked){
+      computerCheck.checked=false;
+      players[1].name=savedPlayer2Name || 'B';
+      players[1].marker='initial';
+    }
+
+    playerCount=2;
+    playerValue.textContent='2';
+    [...playerButtons.children].forEach((b,i)=>b.classList.toggle('active',i===0));
+    difficultySelect.disabled=true;
+  }
+
+  function serialiseState(){
+    return {
+      type:'state',
+      cols,
+      rows,
+      playerCount:2,
+      current,
+      hEdges,
+      vEdges,
+      boxes,
+      scores,
+      players:players.slice(0,2).map(p=>({
+        name:p.name,
+        colour:p.colour,
+        marker:p.marker
+      })),
+      prefill:prefillCheck.checked,
+      timeout:timeoutCheck.checked,
+      gameStarted,
+      turnDeadline,
+      finished:finish.classList.contains('show'),
+      finishTitle:finishTitle.textContent,
+      finishText:finishText.textContent
+    };
+  }
+
+  function broadcastState(){
+    if(onlineRole==='host' && onlineConn?.open){
+      onlineConn.send(serialiseState());
+    }
+  }
+
+  function filledEdgeCount(hh=hEdges,vv=vEdges){
+    let count=0;
+    for(const row of hh) for(const x of row) if(x!==-1) count++;
+    for(const row of vv) for(const x of row) if(x!==-1) count++;
+    return count;
+  }
+
+  function applyRemoteState(state){
+    const hadState=onlineStateReceived;
+    const oldEdges=filledEdgeCount();
+    const oldScore=(scores||[]).reduce((a,b)=>a+b,0);
+    const wasFinished=finish.classList.contains('show');
+    const wasStarted=gameStarted;
+
+    cols=state.cols;
+    rows=state.rows;
+    playerCount=2;
+    current=state.current;
+    hEdges=state.hEdges;
+    vEdges=state.vEdges;
+    boxes=state.boxes;
+    scores=state.scores;
+
+    for(let i=0;i<2;i++){
+      if(state.players?.[i]){
+        players[i].name=state.players[i].name;
+        players[i].colour=state.players[i].colour;
+        players[i].marker=state.players[i].marker;
+      }
+    }
+
+    prefillCheck.checked=!!state.prefill;
+    timeoutCheck.checked=!!state.timeout;
+    turnDeadline=state.turnDeadline || 0;
+
+    colsSlider.value=cols;
+    colsNumber.value=cols;
+    rowsSlider.value=rows;
+    rowsNumber.value=rows;
+    gridValue.textContent=`${cols} × ${rows}`;
+
+    if(state.finished){
+      finishTitle.textContent=state.finishTitle || 'Finished!';
+      finishText.textContent=state.finishText || '';
+      finish.classList.add('show');
+    }else{
+      finish.classList.remove('show');
+    }
+
+    setSetupLocked(!!state.gameStarted);
+    renderScores();
+    resizeCanvas();
+
+    if(hadState){
+      const newEdges=filledEdgeCount();
+      const newScore=(scores||[]).reduce((a,b)=>a+b,0);
+
+      if(!wasStarted && state.gameStarted){
+        soundStart();
+      }
+      if(newEdges>oldEdges){
+        soundLine();
+      }
+      if(newScore>oldScore){
+        soundSquares(newScore-oldScore);
+      }
+      if(!wasFinished && state.finished){
+        soundEnd();
+      }
+    }
+
+    onlineStateReceived=true;
+
+    if(onlineRole==='guest'){
+      startGuestTimerDisplay();
+    }
+  }
+
+  function handleOnlineMessage(data){
+    if(!data || typeof data!=='object') return;
+
+    if(onlineRole==='host'){
+      if(data.type==='hello' && data.profile){
+        players[1].name=(data.profile.name||'Guest').slice(0,18);
+        players[1].colour=data.profile.colour || defaultColours[1];
+        players[1].marker=data.profile.marker || 'initial';
+        renderScores();
+        broadcastState();
+        return;
+      }
+
+      if(data.type==='profile' && data.profile){
+        players[1].name=(data.profile.name||'Guest').slice(0,18);
+        players[1].colour=data.profile.colour || players[1].colour;
+        players[1].marker=data.profile.marker || players[1].marker;
+        renderScores();
+        draw();
+        broadcastState();
+        return;
+      }
+
+      if(data.type==='move' && data.edge){
+        if(!gameStarted || current!==1) return;
+        playEdge(data.edge,false,true);
+        return;
+      }
+
+      if(data.type==='reset'){
+        blankState();
+        return;
+      }
+    }
+
+    if(onlineRole==='guest' && data.type==='state'){
+      applyRemoteState(data);
+    }
+  }
+
+  function wireConnection(conn){
+    onlineConn=conn;
+
+    conn.on('open',()=>{
+      onlineConnected=true;
+      onlineStateReceived=false;
+
+      if(onlineRole==='host'){
+        localPlayerIndex=0;
+        setOnlineStatus('connected','Guest connected. You are Player 1.');
+        setSetupLocked(gameStarted);
+        renderScores();
+        broadcastState();
+      }else{
+        localPlayerIndex=1;
+        setOnlineStatus('connected','Connected to host. You are Player 2.');
+        setSetupLocked(gameStarted);
+
+        conn.send({
+          type:'hello',
+          profile:joiningProfile || {
+            name:'Guest',
+            colour:defaultColours[1],
+            marker:'initial'
+          }
+        });
+      }
+    });
+
+    conn.on('data',handleOnlineMessage);
+
+    conn.on('close',()=>{
+      onlineConnected=false;
+      stopTurnTimer();
+      setOnlineStatus('offline','The other player disconnected. Reset to return to a local game.');
+      setSetupLocked(gameStarted);
+    });
+
+    conn.on('error',()=>{
+      setOnlineStatus('error','The connection failed.');
+    });
+  }
+
+  function startHost(attempt=0){
+    if(gameStarted || onlineRole!==null) return;
+
+    ensureAudio();
+    if(typeof Peer==='undefined'){
+      setOnlineStatus('error','Online service could not load.');
+      return;
+    }
+
+    ensureTwoHumanPlayers();
+    blankState();
+
+    onlineRole='host';
+    localPlayerIndex=0;
+    onlineCode=randomRoomCode();
+    roomCode.textContent=onlineCode;
+    setOnlineStatus('opening','Creating game…');
+    setSetupLocked(false);
+
+    onlinePeer=new Peer(peerIdForCode(onlineCode));
+
+    onlinePeer.on('open',()=>{
+      setOnlineStatus('waiting',`Share ${onlineCode} with the other player.`);
+    });
+
+    onlinePeer.on('connection',conn=>{
+      if(onlineConn?.open){
+        conn.close();
+        return;
+      }
+      wireConnection(conn);
+    });
+
+    onlinePeer.on('error',err=>{
+      if(err?.type==='unavailable-id' && attempt<4){
+        try{ onlinePeer.destroy(); }catch(e){}
+        onlineRole=null;
+        onlinePeer=null;
+        startHost(attempt+1);
+        return;
+      }
+      setOnlineStatus('error','Could not create the online game.');
+    });
+  }
+
+  function joinHostedGame(){
+    if(gameStarted || onlineRole!==null) return;
+
+    ensureAudio();
+    if(typeof Peer==='undefined'){
+      setOnlineStatus('error','Online service could not load.');
+      return;
+    }
+
+    const code=joinCode.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,5);
+    joinCode.value=code;
+
+    if(code.length!==5){
+      setOnlineStatus('code?','Enter the five-letter game code.');
+      return;
+    }
+
+    joiningProfile={
+      name:(players[0].name||'Guest').slice(0,18),
+      colour:players[0].colour,
+      marker:players[0].marker
+    };
+
+    ensureTwoHumanPlayers();
+    onlineRole='guest';
+    localPlayerIndex=1;
+    onlineCode=code;
+    roomCode.textContent=code;
+    setOnlineStatus('joining',`Joining ${code}…`);
+    setSetupLocked(false);
+
+    onlinePeer=new Peer();
+
+    onlinePeer.on('open',()=>{
+      const conn=onlinePeer.connect(peerIdForCode(code),{reliable:true});
+      wireConnection(conn);
+
+      setTimeout(()=>{
+        if(!onlineConnected && onlineRole==='guest'){
+          setOnlineStatus('waiting','Still trying to reach the host…');
+        }
+      },3500);
+    });
+
+    onlinePeer.on('error',()=>{
+      setOnlineStatus('error','Could not join that game.');
+    });
+  }
+
+  function sendGuestReset(){
+    if(onlineRole==='guest' && onlineConn?.open){
+      onlineConn.send({type:'reset'});
+    }
+  }
+
+  // ---------- TURN TIMER ----------
+  function currentIsComputer(){
+    return !isOnlineGame() && computerCheck.checked && playerCount===2 && current===1;
+  }
+
+  function startGuestTimerDisplay(){
+    stopTurnTimer();
+
+    if(!gameStarted || !timeoutCheck.checked || !turnDeadline || finish.classList.contains('show')){
+      return;
+    }
+
+    timerDisplay.classList.add('show');
+    let lastShown=-1;
+
+    timerHandle=setInterval(()=>{
+      const remaining=Math.max(0,turnDeadline-Date.now());
+      const sec=Math.ceil(remaining/1000);
+
+      if(sec!==lastShown){
+        lastShown=sec;
+        timerDisplay.textContent=`${sec} second${sec===1?'':'s'}`;
+        timerDisplay.classList.toggle('urgent',sec<=2);
+
+        if(sec===2) soundTick(false);
+        if(sec===1) soundTick(true);
+      }
+
+      if(remaining<=0){
+        stopTurnTimer();
+      }
+    },80);
+  }
+
+  function startTurnTimer(){
+    stopTurnTimer();
+
+    if(!gameStarted || !timeoutCheck.checked || finish.classList.contains('show')) return;
+
+    if(isOnlineGame() && onlineRole==='guest'){
+      startGuestTimerDisplay();
+      return;
+    }
+
+    // In local computer play, only human turns use the timer.
+    if(currentIsComputer()) return;
+
+    turnDeadline=Date.now()+10000;
+    timerDisplay.classList.add('show');
+    timerDisplay.textContent='10 seconds';
+
+    let lastShown=10;
+    timerHandle=setInterval(()=>{
+      const remaining=Math.max(0,turnDeadline-Date.now());
+      const sec=Math.ceil(remaining/1000);
+
+      if(sec!==lastShown){
+        lastShown=sec;
+        timerDisplay.textContent=`${sec} second${sec===1?'':'s'}`;
+        timerDisplay.classList.toggle('urgent',sec<=2);
+
+        if(sec===2) soundTick(false);
+        if(sec===1) soundTick(true);
+      }
+
+      if(remaining<=0){
+        stopTurnTimer();
+        if(!gameStarted || finish.classList.contains('show')) return;
+
+        current=(current+1)%playerCount;
+        renderScores();
+        draw();
+        beginTurn();
+      }
+    },80);
+  }
+
+  function beginTurn(){
+    if(!gameStarted || finish.classList.contains('show')) return;
+
+    if(isOnlineGame()){
+      computerThinking=false;
+
+      if(onlineRole==='host'){
+        startTurnTimer();
+        broadcastState();
+      }else{
+        startGuestTimerDisplay();
+      }
+      return;
+    }
+
+    if(currentIsComputer()){
+      stopTurnTimer();
+      computerThinking=true;
+      setTimeout(()=>{
+        if(!gameStarted || finish.classList.contains('show') || !currentIsComputer()){
+          computerThinking=false;
+          return;
+        }
+        computerThinking=false;
+        const move=chooseComputerMove();
+        if(move) playEdge(move,true);
+      },420);
+    }else{
+      computerThinking=false;
+      startTurnTimer();
+    }
+  }
+
+  // ---------- COMPUTER PLAYER ----------
+  function legalEdges(){
+    const out=[];
+    for(let r=0;r<rows;r++){
+      for(let c=0;c<cols-1;c++){
+        if(hEdges[r][c]===-1) out.push({type:'h',r,c});
+      }
+    }
+    for(let r=0;r<rows-1;r++){
+      for(let c=0;c<cols;c++){
+        if(vEdges[r][c]===-1) out.push({type:'v',r,c});
+      }
+    }
+    return out;
+  }
+
+  function capturesIfPlayed(edge){
+    let count=0;
+    for(const [br,bc] of adjacentBoxesForEdge(edge.type,edge.r,edge.c)){
+      if(boxEdgeCount(br,bc)===3) count++;
+    }
+    return count;
+  }
+
+  function createsThirdSides(edge){
+    let count=0;
+    for(const [br,bc] of adjacentBoxesForEdge(edge.type,edge.r,edge.c)){
+      if(boxEdgeCount(br,bc)===2) count++;
+    }
+    return count;
+  }
+
+  function edgeKey(e){ return `${e.type}:${e.r}:${e.c}`; }
+
+  function setTempEdge(edge,val){
+    if(edge.type==='h') hEdges[edge.r][edge.c]=val;
+    else vEdges[edge.r][edge.c]=val;
+  }
+
+  function forcedCaptureRunForOpponent(firstEdge){
+    // Estimate how many boxes the opponent can harvest after we give them
+    // a dangerous edge. This is intentionally local/greedy so it remains
+    // responsive even on a 50x50 board.
+    setTempEdge(firstEdge,-3);
+    let taken=0;
+    const changed=[];
+
+    for(let guard=0;guard<40;guard++){
+      let best=null,bestCap=0;
+      const candidates=legalEdges();
+
+      for(const e of candidates){
+        const cap=capturesIfPlayed(e);
+        if(cap>bestCap){
+          bestCap=cap;
+          best=e;
+        }
+      }
+
+      if(!best || bestCap===0) break;
+      setTempEdge(best,-3);
+      changed.push(best);
+      taken+=bestCap;
+    }
+
+    for(const e of changed) setTempEdge(e,-1);
+    setTempEdge(firstEdge,-1);
+    return taken;
+  }
+
+  function chooseComputerMove(){
+    const moves=legalEdges();
+    if(!moves.length) return null;
+
+    const difficulty=difficultySelect.value;
+
+    if(difficulty==='easy'){
+      // Easy still notices a box occasionally, otherwise it is mostly random.
+      const captures=moves.filter(e=>capturesIfPlayed(e)>0);
+      if(captures.length && Math.random()<.65){
+        return captures[Math.floor(Math.random()*captures.length)];
+      }
+      return moves[Math.floor(Math.random()*moves.length)];
+    }
+
+    const scoring=moves.map(e=>({
+      edge:e,
+      capture:capturesIfPlayed(e),
+      danger:createsThirdSides(e)
+    }));
+
+    const maxCapture=Math.max(...scoring.map(x=>x.capture));
+    if(maxCapture>0){
+      const best=scoring.filter(x=>x.capture===maxCapture);
+      return best[Math.floor(Math.random()*best.length)].edge;
+    }
+
+    const safe=scoring.filter(x=>x.danger===0);
+    if(safe.length){
+      if(difficulty==='medium'){
+        return safe[Math.floor(Math.random()*safe.length)].edge;
+      }
+
+      // Hard prefers a safe move that leaves fewer nearly-complete boxes.
+      let bestScore=Infinity,best=[];
+      for(const x of safe){
+        setTempEdge(x.edge,-3);
+        let twos=0;
+        for(let r=0;r<rows-1;r++){
+          for(let c=0;c<cols-1;c++){
+            if(boxEdgeCount(r,c)===2) twos++;
+          }
+        }
+        setTempEdge(x.edge,-1);
+
+        if(twos<bestScore){
+          bestScore=twos;
+          best=[x.edge];
+        }else if(twos===bestScore){
+          best.push(x.edge);
+        }
+      }
+      return best[Math.floor(Math.random()*best.length)];
+    }
+
+    // No safe move exists. Medium gives away as little immediate danger as possible.
+    if(difficulty==='medium'){
+      const minDanger=Math.min(...scoring.map(x=>x.danger));
+      const best=scoring.filter(x=>x.danger===minDanger);
+      return best[Math.floor(Math.random()*best.length)].edge;
+    }
+
+    // Hard estimates the forced chain the opponent can collect and sacrifices
+    // the shortest available chain.
+    let bestLoss=Infinity,best=[];
+    for(const x of scoring){
+      const loss=forcedCaptureRunForOpponent(x.edge);
+      if(loss<bestLoss){
+        bestLoss=loss;
+        best=[x.edge];
+      }else if(loss===bestLoss){
+        best.push(x.edge);
+      }
+    }
+    return best[Math.floor(Math.random()*best.length)];
+  }
+
+  // ---------- INPUT ----------
+  function pointFromEvent(e){
+    const rect=canvas.getBoundingClientRect();
+    return {x:e.clientX-rect.left,y:e.clientY-rect.top};
+  }
+
+  function nearestEdge(x,y){
+    if(!geom) return null;
+
+    const s=geom.spacing;
+    const gx=(x-geom.left)/s;
+    const gy=(y-geom.top)/s;
+
+    // Larger click target when physical spacing is tiny.
+    const threshold=Math.max(5,Math.min(18,s*.28));
+
+    let best=null,bestD=Infinity;
+
+    const hr=Math.round(gy);
+    const hc=Math.floor(gx);
+    if(hr>=0&&hr<rows&&hc>=0&&hc<cols-1){
+      const x1=geom.left+hc*s;
+      const x2=x1+s;
+      const yy=geom.top+hr*s;
+      if(x>=x1-threshold && x<=x2+threshold){
+        const d=Math.abs(y-yy);
+        if(d<bestD && d<=threshold){
+          bestD=d;
+          best={type:'h',r:hr,c:hc};
+        }
+      }
+    }
+
+    const vc=Math.round(gx);
+    const vr=Math.floor(gy);
+    if(vc>=0&&vc<cols&&vr>=0&&vr<rows-1){
+      const y1=geom.top+vr*s;
+      const y2=y1+s;
+      const xx=geom.left+vc*s;
+      if(y>=y1-threshold && y<=y2+threshold){
+        const d=Math.abs(x-xx);
+        if(d<bestD && d<=threshold){
+          bestD=d;
+          best={type:'v',r:vr,c:vc};
+        }
+      }
+    }
+
+    return best;
+  }
+
+  function isComplete(r,c){
+    return edgeFilled(hEdges[r][c]) &&
+           edgeFilled(hEdges[r+1][c]) &&
+           edgeFilled(vEdges[r][c]) &&
+           edgeFilled(vEdges[r][c+1]);
+  }
+
+  function claimNewBoxes(){
+    let made=0;
+    for(let r=0;r<rows-1;r++){
+      for(let c=0;c<cols-1;c++){
+        if(boxes[r][c]===-1 && isComplete(r,c)){
+          boxes[r][c]=current;
+          scores[current]++;
+          made++;
+        }
+      }
+    }
+    return made;
+  }
+
+  function allDone(){
+    return boxes.every(row=>row.every(v=>v>=0));
+  }
+
+  function endGame(){
+    stopTurnTimer();
+    computerThinking=false;
+    const max=Math.max(...scores);
+    const winners=[];
+    scores.forEach((s,i)=>{ if(s===max) winners.push(i); });
+
+    if(winners.length===1){
+      const n=(players[winners[0]].name||'').trim() || `Player ${winners[0]+1}`;
+      finishTitle.textContent=`${n} wins!`;
+      finishText.textContent=`${max} box${max===1?'':'es'}. Grandma would have kept score in the margin.`;
+    }else{
+      finishTitle.textContent='A draw!';
+      const names=winners.map(i=>(players[i].name||'').trim() || `Player ${i+1}`);
+      finishText.textContent=`${names.join(' & ')} share it with ${max} box${max===1?'':'es'} each.`;
+    }
+
+    soundEnd();
+    setSetupLocked(false);
+    finish.classList.add('show');
+
+    if(onlineRole==='host'){
+      broadcastState();
+    }
+  }
+
+  function playEdge(edge,fromComputer=false,fromNetwork=false){
+    if(!edge) return;
+
+    if(isOnlineGame()){
+      if(current!==localPlayerIndex && !fromNetwork) return;
+
+      if(onlineRole==='guest' && !fromNetwork){
+        if(onlineConn?.open){
+          onlineConn.send({type:'move',edge});
+        }
+        return;
+      }
+
+      if(onlineRole==='host' && fromNetwork && current!==1) return;
+    }
+
+    if(currentIsComputer() && !fromComputer) return;
+    if(computerThinking && !fromComputer) return;
+
+    if(edge.type==='h'){
+      if(hEdges[edge.r]?.[edge.c]!==-1) return;
+    }else if(edge.type==='v'){
+      if(vEdges[edge.r]?.[edge.c]!==-1) return;
+    }else{
+      return;
+    }
+
+    const firstMove=!gameStarted;
+    if(firstMove){
+      beginGame();
+      setMenuOpen(false);
+    }
+
+    stopTurnTimer();
+
+    if(edge.type==='h'){
+      hEdges[edge.r][edge.c]=current;
+    }else{
+      vEdges[edge.r][edge.c]=current;
+    }
+
+    if(firstMove){
+      setTimeout(soundLine,220);
+    }else{
+      soundLine();
+    }
+
+    const made=claimNewBoxes();
+
+    if(made>0){
+      soundSquares(made);
+    }else{
+      current=(current+1)%playerCount;
+    }
+
+    renderScores();
+    draw();
+
+    if(allDone()){
+      endGame();
+      return;
+    }
+
+    beginTurn();
+  }
+
+  canvas.addEventListener('pointermove',e=>{
+    const p=pointFromEvent(e);
+    const next=nearestEdge(p.x,p.y);
+    const same=hover&&next&&hover.type===next.type&&hover.r===next.r&&hover.c===next.c;
+    if(!same){
+      hover=next;
+      draw();
+    }
+  });
+
+  canvas.addEventListener('pointerleave',()=>{
+    hover=null;
+    draw();
+  });
+
+  canvas.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    ensureAudio();
+    if(currentIsComputer() || computerThinking) return;
+    if(isOnlineGame() && current!==localPlayerIndex) return;
+    const p=pointFromEvent(e);
+    playEdge(nearestEdge(p.x,p.y),false,false);
+  });
+
+  // ---------- CONTROLS ----------
+  function clampGrid(v){
+    v=Math.round(Number(v)||3);
+    return Math.max(3,Math.min(50,v));
+  }
+
+  function syncGridControls(source,axis){
+    if(axis==='cols'){
+      cols=clampGrid(source.value);
+      colsSlider.value=cols;
+      colsNumber.value=cols;
+    }else{
+      rows=clampGrid(source.value);
+      rowsSlider.value=rows;
+      rowsNumber.value=rows;
+    }
+    gridValue.textContent=`${cols} × ${rows}`;
+  }
+
+  function commitGrid(source,axis){
+    if(gameStarted || (onlineConnected && onlineRole==='guest')) return;
+    syncGridControls(source,axis);
+    blankState();
+  }
+
+  [colsSlider,colsNumber].forEach(el=>{
+    el.addEventListener('input',()=>{
+      if(!gameStarted) syncGridControls(el,'cols');
+    });
+    el.addEventListener('change',()=>commitGrid(el,'cols'));
+  });
+
+  [rowsSlider,rowsNumber].forEach(el=>{
+    el.addEventListener('input',()=>{
+      if(!gameStarted) syncGridControls(el,'rows');
+    });
+    el.addEventListener('change',()=>commitGrid(el,'rows'));
+  });
+
+  prefillCheck.addEventListener('change',()=>{
+    if(gameStarted || (onlineConnected && onlineRole==='guest')) return;
+    blankState();
+  });
+
+  timeoutCheck.addEventListener('change',()=>{
+    if(gameStarted || (onlineConnected && onlineRole==='guest')) return;
+    stopTurnTimer();
+    if(onlineConnected && onlineRole==='host') broadcastState();
+  });
+
+  computerCheck.addEventListener('change',()=>{
+    if(gameStarted || onlineRole!==null) return;
+
+    if(computerCheck.checked){
+      savedPlayer2Name=players[1].name || savedPlayer2Name || 'B';
+      playerCount=2;
+      playerValue.textContent='2';
+      [...playerButtons.children].forEach((b,i)=>b.classList.toggle('active',i===0));
+      players[1].name='Computer';
+      players[1].marker='🤖';
+    }else{
+      players[1].name=savedPlayer2Name || 'B';
+      players[1].marker='initial';
+    }
+
+    difficultySelect.disabled=!computerCheck.checked;
+    blankState();
+  });
+
+  difficultySelect.addEventListener('change',()=>{
+    if(gameStarted) return;
+  });
+
+  restartBtn.addEventListener('click',()=>{
+    ensureAudio();
+
+    if(onlineConnected && onlineRole==='guest'){
+      sendGuestReset();
+      return;
+    }
+
+    blankState();
+  });
+
+  playAgain.addEventListener('click',()=>{
+    ensureAudio();
+
+    if(onlineConnected && onlineRole==='guest'){
+      sendGuestReset();
+      return;
+    }
+
+    blankState();
+  });
+
+  function setMenuOpen(open){
+    const mobile=window.matchMedia('(max-width: 760px)').matches;
+
+    if(!mobile){
+      sidebar.classList.remove('open');
+      menuBackdrop.classList.remove('show');
+      menuBtn.setAttribute('aria-expanded','false');
+      return;
+    }
+
+    sidebar.classList.toggle('open',open);
+    menuBackdrop.classList.toggle('show',open);
+    menuBtn.setAttribute('aria-expanded',open?'true':'false');
+
+    if(open) closeColourPalette();
+  }
+
+  menuBtn.addEventListener('click',()=>{
+    setMenuOpen(!sidebar.classList.contains('open'));
+  });
+
+  menuBackdrop.addEventListener('click',()=>setMenuOpen(false));
+
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape') setMenuOpen(false);
+  });
+
+  window.addEventListener('resize',()=>{
+    if(!window.matchMedia('(max-width: 760px)').matches){
+      setMenuOpen(false);
+    }
+  });
+
+  hostBtn.addEventListener('click',()=>startHost());
+
+  joinBtn.addEventListener('click',()=>joinHostedGame());
+
+  joinCode.addEventListener('input',()=>{
+    joinCode.value=joinCode.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,5);
+  });
+
+  joinCode.addEventListener('keydown',e=>{
+    if(e.key==='Enter') joinHostedGame();
+  });
+
+  fullscreenBtn.addEventListener('click',async()=>{
+    try{
+      ensureAudio();
+      if(!document.fullscreenElement){
+        await document.documentElement.requestFullscreen();
+      }else{
+        await document.exitFullscreen();
+      }
+    }catch(e){}
+  });
+
+  document.addEventListener('fullscreenchange',()=>{
+    fullscreenBtn.textContent=document.fullscreenElement?'⛶ Exit fullscreen':'⛶ Fullscreen';
+    setTimeout(resizeCanvas,80);
+  });
+
+  new ResizeObserver(resizeCanvas).observe(shell);
+  window.addEventListener('resize',resizeCanvas);
+  window.addEventListener('orientationchange',()=>setTimeout(resizeCanvas,150));
+
+  colsSlider.value=initialGridSize;
+  colsNumber.value=initialGridSize;
+  rowsSlider.value=initialGridSize;
+  rowsNumber.value=initialGridSize;
+  gridValue.textContent=`${initialGridSize} × ${initialGridSize}`;
+
+  freshArrays();
+  setSetupLocked(false);
+  difficultySelect.disabled=!computerCheck.checked;
+  renderScores();
+  resizeCanvas();
+})();
+</script>
+</body>
+</html>
